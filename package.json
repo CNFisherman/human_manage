@@ -1,0 +1,24 @@
+{
+  "name": "hr-attendance-system",
+  "version": "1.0.0",
+  "description": "人事考勤管理系统 - 基于Web的考勤数据查询与统计",
+  "private": true,
+  "scripts": {
+    "dev:server": "node server/index.js",
+    "dev:client": "cd client && npm run dev",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "build:client": "cd client && npm run build",
+    "build": "npm run build:client && node scripts/build.js",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "mssql": "^10.0.1",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "pkg": "^5.8.1"
+  }
+}
