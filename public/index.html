@@ -1,0 +1,3588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>人事考勤管理系统</title>
+  <style>
+    /* ========== CSS 变量定义 ========== */
+    :root {
+      /* 主色调 */
+      --primary-color: #667eea;
+      --primary-dark: #5a6fd6;
+      --secondary-color: #764ba2;
+      
+      /* 功能色 */
+      --success-color: #38ef7d;
+      --warning-color: #ffb74d;
+      --danger-color: #f44336;
+      --info-color: #2196F3;
+      
+      /* 背景色 */
+      --bg-color: #f5f7fa;
+      --card-bg: white;
+      --border-color: #e0e0e0;
+      --border-light: #eee;
+      
+      /* 文字色 */
+      --text-primary: #333;
+      --text-secondary: #666;
+      --text-muted: #999;
+      
+      /* 阴影 */
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+      --shadow-md: 0 2px 10px rgba(0,0,0,0.08);
+      --shadow-lg: 0 4px 12px rgba(0,0,0,0.1);
+      
+      /* 圆角 */
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      
+      /* 内边距 */
+      --padding-xs: 8px;
+      --padding-sm: 10px;
+      --padding-md: 15px;
+      --padding-lg: 20px;
+      --padding-xl: 24px;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+      min-height: 100vh;
+    }
+    
+    /* 顶部导航 */
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1400px;
+      margin: 0 auto;
+      height: 60px;
+    }
+    
+    .logo {
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .logo-icon {
+      font-size: 24px;
+    }
+    
+    /* 标签页 */
+    .tabs {
+      display: flex;
+      gap: 5px;
+    }
+    
+    .tab {
+      padding: 8px 20px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: rgba(255,255,255,0.8);
+      cursor: pointer;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    
+    .tab:hover {
+      background: rgba(255,255,255,0.2);
+      color: white;
+    }
+    
+    .tab.active {
+      background: rgba(255,255,255,0.95);
+      color: #667eea;
+    }
+    
+    /* 子标签页 */
+    .sub-tabs {
+      display: flex;
+      gap: 10px;
+      padding: 15px 20px;
+      background: white;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .sub-tab {
+      padding: 8px 20px;
+      background: #f0f0f0;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .sub-tab:hover {
+      background: #e0e0e0;
+    }
+    
+    .sub-tab.active {
+      background: #667eea;
+      color: white;
+    }
+    
+    .subtab-content {
+      padding: 20px;
+    }
+    
+    /* 班次分类样式 */
+    .shift-section {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .shift-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .shift-header h3 {
+      font-size: 16px;
+      color: #333;
+    }
+    
+    .shift-form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    
+    .shift-form input[type="text"] {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      width: 160px;
+    }
+    
+    .shift-form input[type="color"] {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    
+    .shift-filter {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    
+    .shift-filter input, .shift-filter select {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+    
+    .shift-filter input {
+      width: 150px;
+    }
+    
+    /* 分类标签 */
+    .categories-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .category-tag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      background: #f5f5f5;
+      border: 2px solid transparent;
+    }
+    
+    .category-tag .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    
+    .category-tag .count {
+      background: rgba(0,0,0,0.1);
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+    
+    .category-tag .actions {
+      margin-left: 5px;
+      opacity: 0.5;
+      cursor: pointer;
+    }
+    
+    .category-tag .actions:hover {
+      opacity: 1;
+    }
+    
+    /* 班次表格 */
+    .shift-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .shift-table th {
+      background: #f8f9fa;
+      padding: 12px 10px;
+      text-align: left;
+      font-weight: 500;
+      color: #666;
+      font-size: 13px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .shift-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+    
+    .shift-table tr:hover {
+      background: #f8f9fa;
+    }
+    
+    .shift-table tr.modified {
+      background: #fff8e1;
+    }
+    
+    .shift-table select {
+      padding: 6px 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 13px;
+      min-width: 120px;
+    }
+    
+    /* 公司切换 */
+    .company-switch {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .company-btn {
+      padding: 6px 16px;
+      border: 2px solid rgba(255,255,255,0.5);
+      background: transparent;
+      color: white;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.3s;
+    }
+    
+    .company-btn:hover {
+      border-color: white;
+      background: rgba(255,255,255,0.1);
+    }
+    
+    .company-btn.active {
+      background: white;
+      color: #667eea;
+      border-color: white;
+    }
+    
+    /* 主内容区 */
+    .main-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    /* 隐藏/显示各模块 */
+    .module {
+      display: none;
+    }
+    
+    .module.active {
+      display: block;
+    }
+    
+    /* 首页样式 */
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      transition: transform 0.3s;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-4px);
+    }
+    
+    .stat-icon {
+      font-size: 40px;
+      margin-bottom: 15px;
+    }
+    
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #333;
+    }
+    
+    .stat-label {
+      color: #888;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    
+    /* 考勤汇总页 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    
+    .dept-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    
+    .dept-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .dept-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    
+    .dept-stat {
+      text-align: center;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .dept-stat-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: #667eea;
+    }
+    
+    .dept-stat-label {
+      font-size: 11px;
+      color: #888;
+      margin-top: 4px;
+    }
+    
+    /* 搜索表单 */
+    .search-form {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: flex-end;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    
+    .form-group label {
+      font-size: 13px;
+      color: #666;
+      font-weight: 500;
+    }
+    
+    .form-group input,
+    .form-group select {
+      padding: 10px 14px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      min-width: 150px;
+      transition: border-color 0.3s;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #5a6fd6;
+    }
+    
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #666;
+    }
+    
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #5568d3 0%, #6a3f91 100%);
+    }
+    
+    .btn-save {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+    
+    .btn-save:hover {
+      background: linear-gradient(135deg, #de82e9 0%, #e04a5c 100%);
+    }
+    
+    .btn-export {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+    }
+    
+    .btn-export:hover {
+      opacity: 0.9;
+    }
+    
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+      color: white;
+    }
+    
+    .btn-warning:hover {
+      opacity: 0.9;
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      opacity: 0.9;
+    }
+    
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    
+    /* 数据表格 */
+    .table-container {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    
+    .table-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .table-title {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    
+    th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: #555;
+      font-size: 13px;
+    }
+    
+    td {
+      font-size: 14px;
+      color: #666;
+    }
+    
+    tr:hover td {
+      background: #f8f9fa;
+    }
+    
+    .shift-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    .shift-day { background: #e3f2fd; color: #1565c0; }
+    .shift-night { background: #fff3e0; color: #e65100; }
+    .shift-afternoon { background: #f3e5f5; color: #7b1fa2; }
+    
+    /* 分页 */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      border-top: 1px solid #eee;
+    }
+    
+    .page-info {
+      color: #888;
+      font-size: 13px;
+    }
+    
+    .page-buttons {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .page-btn {
+      padding: 6px 14px;
+      border: 1px solid #e0e0e0;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.3s;
+    }
+    
+    .page-btn:hover:not(:disabled) {
+      border-color: #667eea;
+      color: #667eea;
+    }
+    
+    .page-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    /* 加载状态 */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+    }
+    
+    .loading::after {
+      content: '';
+      animation: dots 1.5s infinite;
+    }
+    
+    @keyframes dots {
+      0%, 20% { content: '.'; }
+      40% { content: '..'; }
+      60%, 100% { content: '...'; }
+    }
+    
+    /* 统计栏 */
+    .stats-bar {
+      display: flex;
+      gap: 30px;
+      padding: 15px 20px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #666;
+    }
+    
+    .stat-item strong {
+      color: #333;
+    }
+    
+    /* 模态框 */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 900px;
+      max-height: 80vh;
+      overflow: hidden;
+    }
+    
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: #f0f0f0;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+      color: #666;
+    }
+    
+    .modal-body {
+      padding: 20px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        height: auto;
+        padding: 15px 0;
+        gap: 15px;
+      }
+      
+      .form-row {
+        flex-direction: column;
+      }
+      
+      .form-group {
+        width: 100%;
+      }
+      
+      .form-group input,
+      .form-group select {
+        width: 100%;
+      }
+      
+      .dashboard-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* 链接按钮 */
+    .link-btn {
+      color: #667eea;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 14px;
+    }
+    
+    .link-btn:hover {
+      color: #5a6fd6;
+    }
+    /* ========== 显示控制样式 ========== */
+    .display-control-container {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      padding: 20px;
+      height: calc(100vh - 180px);
+    }
+    
+    .display-dept-panel, .display-emp-panel {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    .panel-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    
+    .panel-header h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #333;
+    }
+    
+    .dept-count, .emp-count {
+      background: #f0f0f0;
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .emp-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .selected-dept-label {
+      font-size: 13px;
+      color: #666;
+      background: #e3f2fd;
+      padding: 4px 12px;
+      border-radius: 15px;
+    }
+    
+    .selected-dept-label b {
+      color: #1976d2;
+    }
+    
+    .display-dept-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+    
+    .display-emp-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+    
+    .display-dept-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 4px;
+    }
+    
+    .display-dept-item:hover {
+      background: #f5f5f5;
+    }
+    
+    .display-dept-item.selected {
+      background: #e3f2fd;
+      border-left: 3px solid #1976d2;
+    }
+    
+    .display-dept-item input[type="checkbox"] {
+      margin-right: 12px;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    
+    .display-dept-item .dept-name {
+      flex: 1;
+      font-size: 14px;
+      color: #333;
+    }
+    
+    .display-dept-item.hidden-dept .dept-name {
+      text-decoration: line-through;
+      color: #999;
+    }
+    
+    .display-dept-item.hidden-dept {
+      opacity: 0.6;
+    }
+    
+    .display-emp-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      margin-bottom: 4px;
+    }
+    
+    .display-emp-item:hover {
+      background: #f5f5f5;
+    }
+    
+    .display-emp-item input[type="checkbox"] {
+      margin-right: 12px;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    
+    .display-emp-item .emp-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .display-emp-item .emp-name {
+      font-size: 14px;
+      color: #333;
+      font-weight: 500;
+    }
+    
+    .display-emp-item.hidden-emp .emp-name {
+      text-decoration: line-through;
+      color: #999;
+    }
+    
+    .display-emp-item.hidden-emp {
+      opacity: 0.6;
+    }
+    
+    .display-emp-item .emp-meta {
+      font-size: 12px;
+      color: #999;
+      margin-top: 2px;
+    }
+    
+    .display-emp-item .emp-dept {
+      font-size: 12px;
+      color: #1976d2;
+      background: #e3f2fd;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 10px;
+    }
+    
+    .section-divider {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #666;
+      background: #f8f8f8;
+      margin: 8px 0;
+      border-radius: 4px;
+    }
+    
+    .section-divider span {
+      flex: 1;
+    }
+    
+    /* ========== 部门人员管理样式 ========== */
+    .dept-emp-container {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      padding: 20px;
+      height: calc(100vh - 180px);
+    }
+    
+    .dept-emp-panel {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    .dept-emp-panel.right {
+      min-width: 0;
+    }
+    
+    .dept-emp-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+    
+    .dept-emp-item {
+      display: flex;
+      flex-direction: column;
+      padding: 12px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 4px;
+    }
+    
+    .dept-emp-item:hover {
+      background: #f5f5f5;
+    }
+    
+    .dept-emp-item.selected {
+      background: #e3f2fd;
+      border-left: 3px solid #1976d2;
+    }
+    
+    .dept-emp-item .dept-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+    }
+    
+    .dept-emp-item .dept-meta {
+      font-size: 12px;
+      color: #999;
+      margin-top: 2px;
+    }
+    
+    .dept-emp-hint {
+      padding: 8px 15px;
+      font-size: 12px;
+      color: #666;
+      background: #f8f8f8;
+    }
+    
+    .dept-emp-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .dept-emp-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+    }
+    
+    .emp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+    }
+    
+    .emp-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .emp-item:hover {
+      background: #f9f9f9;
+      border-color: #ddd;
+    }
+    
+    .emp-item.selected {
+      background: #fff3e0;
+      border-color: #ff9800;
+    }
+    
+    .emp-item .emp-checkbox {
+      margin-right: 12px;
+    }
+    
+    .emp-item .emp-checkbox input {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    
+    .emp-item .emp-info {
+      flex: 1;
+    }
+    
+    .emp-item .emp-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+    }
+    
+    .emp-item .emp-meta {
+      font-size: 12px;
+      color: #999;
+      margin-top: 2px;
+    }
+    
+    .empty-tip, .loading-tip, .error-tip {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+    
+    .error-tip {
+      color: #d32f2f;
+    }
+    
+    /* 员工选择弹窗样式 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      width: 500px;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    
+    .modal-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #333;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+      padding: 0;
+      line-height: 1;
+    }
+    
+    .modal-close:hover {
+      color: #333;
+    }
+    
+    .modal-body {
+      padding: 15px 20px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    
+    .modal-footer {
+      padding: 15px 20px;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    
+    .emp-selection-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    .emp-selection-item {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .emp-selection-item:hover {
+      background: #f5f5f5;
+    }
+    
+    .emp-selection-item input {
+      margin-right: 12px;
+      width: 18px;
+      height: 18px;
+    }
+    
+    /* ========== 排班日历样式 ========== */
+    .calendar-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .current-period {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-left: 20px;
+    }
+    
+    .calendarDeptFilter {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      min-width: 150px;
+    }
+    
+    .schedule-calendar {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .calendar-header {
+      display: grid;
+      grid-template-columns: 150px repeat(7, 1fr);
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .calendar-cell {
+      padding: 12px 8px;
+      text-align: center;
+      border-right: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .calendar-cell:last-child {
+      border-right: none;
+    }
+    
+    .header-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .day-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .day-date {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+    
+    .calendar-body {
+      max-height: calc(100vh - 350px);
+      overflow-y: auto;
+    }
+    
+    .calendar-row {
+      display: grid;
+      grid-template-columns: 150px repeat(7, 1fr);
+      border-bottom: 1px solid #eee;
+      min-height: 70px;
+    }
+    
+    .calendar-row:last-child {
+      border-bottom: none;
+    }
+    
+    .calendar-row:hover {
+      background: #f8f9fa;
+    }
+    
+    .dept-label {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid #eee;
+      background: #fafafa;
+      font-weight: 500;
+      color: #333;
+    }
+    
+    .dept-label .dept-id {
+      font-size: 11px;
+      color: #999;
+    }
+    
+    .shift-cell {
+      padding: 5px;
+      border-right: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.2s;
+    }
+    
+    .shift-cell:last-child {
+      border-right: none;
+    }
+    
+    .shift-cell:hover {
+      background: #f0f4ff;
+    }
+    
+    .shift-cell.drag-over {
+      background: #e3f2fd;
+      border: 2px dashed #2196F3;
+    }
+    
+    .shift-badge {
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: white;
+      cursor: grab;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+      user-select: none;
+    }
+    
+    .shift-badge:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .shift-badge.dragging {
+      opacity: 0.5;
+      cursor: grabbing;
+    }
+    
+    .shift-badge.unclassified {
+      background: linear-gradient(135deg, #e0e0e0 0%, #bdbdbd 100%);
+    }
+    
+    .shift-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 20px;
+      background: #f8f9fa;
+      border-top: 1px solid #eee;
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    
+    /* 冲突提示样式 */
+    .conflict-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: #f44336;
+      color: white;
+      font-size: 10px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    
+    /* 未排班提示 */
+    .no-shift {
+      color: #ccc;
+      font-size: 11px;
+    }
+    
+    /* 冲突检测面板 */
+    .conflict-panel {
+      background: #fff3e0;
+      border: 1px solid #ffb74d;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    
+    .conflict-panel h4 {
+      margin: 0 0 10px 0;
+      color: #e65100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .conflict-list {
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    
+    .conflict-item {
+      padding: 8px;
+      background: white;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .conflict-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    /* 班次拖拽面板 */
+    .shift-drag-panel {
+      background: white;
+      border-radius: 12px;
+      padding: 15px 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .shift-drag-label {
+      font-size: 14px;
+      color: #666;
+      font-weight: 500;
+    }
+    
+    .shift-drag-items {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .shift-drag-item {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: white;
+      cursor: grab;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      user-select: none;
+    }
+    
+    .shift-drag-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .shift-drag-item.dragging {
+      opacity: 0.5;
+      cursor: grabbing;
+    }
+    
+    .shift-drag-item.unclassified {
+      background: linear-gradient(135deg, #e0e0e0 0%, #bdbdbd 100%);
+      color: #666;
+    }
+    
+    /* 人员行样式 */
+    .employee-row {
+      display: grid;
+      grid-template-columns: 150px repeat(7, 1fr);
+      border-bottom: 1px solid #eee;
+      min-height: 60px;
+    }
+    
+    .employee-row:last-child {
+      border-bottom: none;
+    }
+    
+    .employee-row:hover {
+      background: #f8f9fa;
+    }
+    
+    .employee-label {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid #eee;
+      background: #fafafa;
+    }
+    
+    .employee-label .emp-name {
+      font-weight: 500;
+      color: #333;
+      font-size: 14px;
+    }
+    
+    .employee-label .emp-badge {
+      font-size: 11px;
+      color: #999;
+      margin-top: 2px;
+    }
+    
+    /* 日历单元格 */
+    .shift-cell {
+      padding: 5px;
+      border-right: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.2s;
+      min-height: 60px;
+    }
+    
+    .shift-cell:last-child {
+      border-right: none;
+    }
+    
+    .shift-cell:hover {
+      background: #f0f4ff;
+    }
+    
+    .shift-cell.drag-over {
+      background: #e3f2fd;
+      border: 2px dashed #2196F3;
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <div class="header">
+    <div class="header-content">
+      <div class="logo">
+        <span class="logo-icon">📊</span>
+        <span>人事考勤管理系统</span>
+      </div>
+      
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('dashboard')">📈 考勤概览</button>
+        <button class="tab" onclick="switchTab('detail')">🔍 考勤明细</button>
+        <button class="tab" onclick="switchTab('classification')">⚙️ 分类管理</button>
+      </div>
+      
+      <div class="company-switch">
+        <button class="company-btn active" onclick="switchCompany('kq', this)">西电济变</button>
+        <button class="company-btn" onclick="switchCompany('jt', this)">济特</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 主内容 -->
+  <div class="main-content">
+    
+    <!-- ========== 考勤概览模块 ========== -->
+    <div id="module-dashboard" class="module active">
+      <div class="dashboard-stats" id="dashboardStats">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="totalEmployees">-</div>
+          <div class="stat-label">员工总数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-value" id="totalRecords">-</div>
+          <div class="stat-label">考勤记录</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏢</div>
+          <div class="stat-value" id="totalDepts">-</div>
+          <div class="stat-label">部门数量</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-value" id="totalDays">-</div>
+          <div class="stat-label">工作天数</div>
+        </div>
+      </div>
+      
+      <div class="summary-grid" id="deptSummary">
+        <!-- 动态加载部门数据 -->
+      </div>
+    </div>
+    
+    <!-- ========== 考勤明细模块 ========== -->
+    <div id="module-detail" class="module">
+      <div class="search-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>开始日期</label>
+            <input type="date" id="startDate" onchange="loadDetail()">
+          </div>
+          <div class="form-group">
+            <label>结束日期</label>
+            <input type="date" id="endDate" onchange="loadDetail()">
+          </div>
+          <div class="form-group">
+            <label>部门</label>
+            <select id="deptId" onchange="loadDetail()">
+              <option value="">全部部门</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>员工姓名</label>
+            <input type="text" id="userName" placeholder="输入姓名搜索" oninput="loadDetail()">
+          </div>
+          <button class="btn btn-secondary" onclick="resetDetailForm()">重置</button>
+          <button class="btn btn-export" onclick="exportDetail()">📥 导出Excel</button>
+        </div>
+      </div>
+      
+      <div class="table-container">
+        <div class="stats-bar" id="detailStats">
+          <div class="stat-item">共 <strong id="detailTotal">0</strong> 条记录</div>
+          <div class="stat-item">白天 <strong id="statDay">0</strong> 条</div>
+          <div class="stat-item">中班 <strong id="statAfternoon">0</strong> 条</div>
+          <div class="stat-item">夜班 <strong id="statNight">0</strong> 条</div>
+        </div>
+        
+        <table>
+          <thead>
+            <tr>
+              <th>工号</th>
+              <th>姓名</th>
+              <th>部门</th>
+              <th>打卡日期</th>
+              <th>上班打卡</th>
+              <th>下班打卡</th>
+              <th>打卡次数</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="detailTableBody">
+            <tr><td colspan="8" class="loading">加载中...</td></tr>
+          </tbody>
+        </table>
+        
+        <div class="pagination">
+          <div class="page-info">
+            第 <span id="currentPage">1</span> 页，共 <span id="totalPages">1</span> 页
+          </div>
+          <div class="page-buttons">
+            <button class="page-btn" onclick="prevPage()" id="prevBtn">上一页</button>
+            <button class="page-btn" onclick="nextPage()" id="nextBtn">下一页</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ========== 分类管理模块 ========== -->
+    <div id="module-classification" class="module">
+      <!-- 子标签页 -->
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchSubTab('display', this)">📵 显示控制</button>
+        <button class="sub-tab" onclick="switchSubTab('deptemp', this)">👥 部门人员</button>
+        <button class="sub-tab" onclick="switchSubTab('shift', this)">🏭 班次分类</button>
+        <button class="sub-tab" onclick="switchSubTab('calendar', this)">📅 排班日历</button>
+      </div>
+      
+      <!-- ========== 显示控制 ========== -->
+      <div id="subtab-display" class="subtab-content">
+        <div class="search-form">
+          <div class="form-row">
+            <button class="btn btn-primary" onclick="syncDepartments()">🔄 同步部门</button>
+            <button class="btn btn-primary" onclick="syncEmployees()">🔄 同步员工</button>
+            <span style="margin-left: 20px; color: #666; font-size: 13px;">提示：先同步数据，然后设置哪些部门或员工不显示</span>
+          </div>
+        </div>
+        
+        <div class="display-control-container">
+          <!-- 左侧：部门列表 -->
+          <div class="display-dept-panel">
+            <div class="panel-header">
+              <h3>📁 部门列表</h3>
+              <span class="dept-count" id="deptCount">0</span>
+            </div>
+            <div class="display-dept-list" id="deptList"></div>
+          </div>
+          
+          <!-- 右侧：人员列表 -->
+          <div class="display-emp-panel">
+            <div class="panel-header">
+              <h3>👤 人员列表</h3>
+              <div class="emp-header-actions">
+                <span class="emp-count" id="empCount">0</span>
+                <span class="selected-dept-label" id="selectedDeptLabel" style="display:none;">筛选自：<b id="selectedDeptName"></b></span>
+              </div>
+            </div>
+            <div class="display-emp-list" id="empList"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- ========== 部门人员管理 ========== -->
+      <div id="subtab-deptemp" class="subtab-content" style="display: none;">
+        <div class="dept-emp-container">
+          <!-- 左侧：部门列表 -->
+          <div class="dept-emp-panel">
+            <div class="panel-header">
+              <h3>📁 部门列表</h3>
+              <button class="btn btn-sm btn-secondary" onclick="initDeptEmployeeMapping()">🔄 初始化分配</button>
+            </div>
+            <div class="dept-emp-hint">点击部门查看/编辑其员工</div>
+            <div class="dept-emp-list" id="deptEmpList"></div>
+          </div>
+          
+          <!-- 右侧：员工分配管理 -->
+          <div class="dept-emp-panel right">
+            <div class="panel-header">
+              <h3 id="deptEmpTitle">👤 员工分配</h3>
+              <div class="dept-emp-actions" id="deptEmpActions" style="display:none;">
+                <button class="btn btn-sm btn-warning" onclick="addEmployeeToDept()">➕ 添加员工</button>
+                <button class="btn btn-sm btn-secondary" onclick="removeEmployeeFromDept()">➖ 移除选中</button>
+                <button class="btn btn-sm btn-danger" onclick="clearDeptEmployees()">🗑️ 清空并恢复默认</button>
+              </div>
+            </div>
+            <div id="deptEmpContent" class="dept-emp-content">
+              <div class="empty-tip">请选择一个部门</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- ========== 班次分类 ========== -->
+      <div id="subtab-shift" class="subtab-content" style="display: none;">
+        <!-- 分类管理 -->
+        <div class="shift-section">
+          <div class="shift-header">
+            <h3>班次分类管理</h3>
+            <div class="shift-form">
+              <input type="text" id="newCategoryName" placeholder="新分类名称">
+              <input type="color" id="newCategoryColor" value="#2196F3">
+              <button class="btn btn-primary" onclick="addShiftCategory()">添加分类</button>
+            </div>
+          </div>
+          <div class="categories-list" id="shiftCategoriesList"></div>
+        </div>
+        
+        <!-- 部门分类设置 -->
+        <div class="shift-section">
+          <div class="shift-header">
+            <h3>部门班次设置</h3>
+            <div class="shift-filter">
+              <input type="text" id="shiftSearchKeyword" placeholder="搜索部门..." oninput="filterShiftDepts()">
+              <select id="shiftFilterCategory" onchange="filterShiftDepts()">
+                <option value="">全部分类</option>
+              </select>
+              <button class="btn btn-warning" onclick="saveAllShiftChanges()">保存全部</button>
+            </div>
+          </div>
+          <table class="shift-table">
+            <thead>
+              <tr>
+                <th style="width: 80px;">ID</th>
+                <th>部门名称</th>
+                <th style="width: 180px;">班次分类</th>
+              </tr>
+            </thead>
+            <tbody id="shiftDeptsList"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- ========== 排班日历 ========== -->
+      <div id="subtab-calendar" class="subtab-content" style="display: none;">
+        <div class="calendar-toolbar">
+          <div class="toolbar-left">
+            <button class="btn btn-secondary" onclick="prevWeek()">◀ 上周</button>
+            <button class="btn btn-primary" onclick="goToToday()">今天</button>
+            <button class="btn btn-secondary" onclick="nextWeek()">下周 ▶</button>
+            <span class="current-period" id="currentPeriodLabel">-</span>
+            <button class="btn btn-secondary" onclick="copyLastWeek()" title="复制上周排班到本周" style="margin-left: 10px;">📋 复制上周</button>
+          </div>
+          <div class="toolbar-right">
+            <select id="calendarDeptFilter">
+              <option value="">全部部门</option>
+            </select>
+            <select id="calendarCategoryFilter" onchange="onCategoryFilterChange()" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; min-width: 120px;">
+              <option value="">全部分类</option>
+            </select>
+            <button class="btn btn-primary" onclick="loadCalendarData()">🔍 搜索</button>
+            <button class="btn btn-save" id="saveScheduleBtn" onclick="saveScheduleChanges()" style="display: none;">💾 保存上传</button>
+            <button class="btn btn-export" onclick="exportScheduleToExcel()">📥 导出Excel</button>
+          </div>
+        </div>
+        
+        <!-- 班次分类拖拽区 -->
+        <div class="shift-drag-panel">
+          <div class="shift-drag-label">拖拽班次到日历单元格：</div>
+          <div class="shift-drag-items" id="shiftDragItems">
+            <!-- 动态加载班次分类 -->
+          </div>
+        </div>
+        
+        <!-- 日历视图 -->
+        <div class="schedule-calendar">
+          <!-- 表头：星期 -->
+          <div class="calendar-header" id="calendarHeader">
+            <div class="calendar-cell header-cell">人员</div>
+          </div>
+          
+          <!-- 人员行 -->
+          <div class="calendar-body" id="calendarBody">
+            <div class="loading" style="text-align: center; padding: 40px; color: #999;">请先选择部门</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  
+  <!-- 员工详情模态框 -->
+  <div class="modal" id="empModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">📋 个人考勤详情</div>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body" id="empModalBody">
+        加载中...
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // ========================================
+    // 全局状态
+    // ========================================
+    let currentDB = 'kq';
+    let currentPage = 1;
+    let pageSize = 30;
+    let totalRecords = 0;
+    
+    // ========================================
+    // 初始化
+    // ========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // 设置默认日期
+      const today = new Date();
+      const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+      document.getElementById('startDate').value = formatDate(firstDay);
+      document.getElementById('endDate').value = formatDate(today);
+      
+      // 加载数据
+      loadDashboard();
+      loadDepts();
+      loadDetail();
+    });
+    
+    // ========================================
+    // 基础功能
+    // ========================================
+    
+    // 切换标签页
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+      document.getElementById('module-' + tab).classList.add('active');
+      
+      if (tab === 'detail') {
+        loadDepts();
+        loadDetail();
+      } else if (tab === 'classification') {
+        loadClassification();
+      }
+    }
+    
+    // 切换公司
+    function switchCompany(db, btn) {
+      // 映射简写为完整数据库名
+      const dbMap = { 'jt': 'kq_jt', 'kq': 'kq' };
+      currentDB = dbMap[db] || db;
+      document.querySelectorAll('.company-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      loadDashboard();
+      loadDepts();
+      loadDetail();
+      // 如果在分类管理页，也重新加载分类
+      if (document.getElementById('module-classification').classList.contains('active')) {
+        loadClassification();
+      }
+    }
+    
+    // ========================================
+    // 考勤概览模块
+    // ========================================
+    async function loadDashboard() {
+      try {
+        const res = await fetch('/api/attendance/summary', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dbName: currentDB })
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          const data = result.data;
+          document.getElementById('totalEmployees').textContent = data.totalEmployees || 0;
+          document.getElementById('totalRecords').textContent = data.totalRecords || 0;
+          document.getElementById('totalDepts').textContent = data.departments?.length || 0;
+          
+          // 计算总工作天数
+          const maxDays = Math.max(...(data.departments?.map(d => d.workDays || 0) || [0]));
+          document.getElementById('totalDays').textContent = maxDays;
+          
+          // 渲染部门卡片
+          renderDeptCards(data.departments || []);
+        }
+      } catch (err) {
+        console.error('加载概览失败:', err);
+      }
+    }
+    
+    function renderDeptCards(departments) {
+      const container = document.getElementById('deptSummary');
+      if (departments.length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#888;padding:40px;">暂无数据</p>';
+        return;
+      }
+      
+      container.innerHTML = departments.map(dept => `
+        <div class="dept-card">
+          <div class="dept-name">
+            🏢 ${dept.DEPTNAME || '未知部门'}
+          </div>
+          <div class="dept-stats">
+            <div class="dept-stat">
+              <div class="dept-stat-value">${dept.employeeCount || 0}</div>
+              <div class="dept-stat-label">员工</div>
+            </div>
+            <div class="dept-stat">
+              <div class="dept-stat-value">${dept.checkInCount || 0}</div>
+              <div class="dept-stat-label">打卡</div>
+            </div>
+            <div class="dept-stat">
+              <div class="dept-stat-value">${dept.workDays || 0}</div>
+              <div class="dept-stat-label">工作日</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    // ========================================
+    // 考勤明细模块
+    // ========================================
+    async function loadDepts() {
+      try {
+        const res = await fetch(`/api/attendance/departments?dbName=${currentDB}`);
+        const result = await res.json();
+        
+        const select = document.getElementById('deptId');
+        select.innerHTML = '<option value="">全部部门</option>';
+        
+        if (result.success) {
+          result.data.forEach(dept => {
+            select.innerHTML += `<option value="${dept.DEPTID}">${dept.DEPTNAME}</option>`;
+          });
+        }
+      } catch (err) {
+        console.error('加载部门失败:', err);
+      }
+    }
+    
+    async function loadDetail() {
+      const tbody = document.getElementById('detailTableBody');
+      tbody.innerHTML = '<tr><td colspan="8" class="loading">加载中...</td></tr>';
+      
+      const params = {
+        dbName: currentDB,
+        startDate: document.getElementById('startDate').value,
+        endDate: document.getElementById('endDate').value,
+        deptId: document.getElementById('deptId').value || null,
+        userName: document.getElementById('userName').value || null,
+        page: currentPage,
+        pageSize: pageSize
+      };
+      
+      try {
+        const res = await fetch('/api/attendance/detail', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(params)
+        });
+        
+        const contentType = res.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          const text = await res.text();
+          tbody.innerHTML = `<tr><td colspan="8" style="color:#d32f2f;text-align:center;">
+            API错误: ${text.substring(0, 100)}...<br>
+            请重启服务器</td></tr>`;
+          return;
+        }
+        
+        const result = await res.json();
+        
+        if (result.success) {
+          totalRecords = result.data.total;
+          renderDetailTable(result.data.records);
+          updateDetailStats(result.data.records);
+          updatePagination(result.data);
+        } else {
+          tbody.innerHTML = `<tr><td colspan="8" style="color:#d32f2f;text-align:center;">${result.message}</td></tr>`;
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:#d32f2f;text-align:center;">请求失败: ${err.message}</td></tr>`;
+      }
+    }
+    
+    function renderDetailTable(records) {
+      const tbody = document.getElementById('detailTableBody');
+      
+      if (records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#888;padding:40px;">暂无数据</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = records.map(r => `
+        <tr>
+          <td>${r.工号}</td>
+          <td>${r.姓名}</td>
+          <td>${r.部门 || '-'}</td>
+          <td>${r.打卡日期}</td>
+          <td>${r.上班打卡 || '-'}</td>
+          <td>${r.下班打卡 || '-'}</td>
+          <td>${r.打卡次数}</td>
+          <td><button class="link-btn" onclick="showEmployeeDetail(${r.USERID}, '${r.姓名}', '${r.打卡日期}')">详情</button></td>
+        </tr>
+      `).join('');
+    }
+    
+    function updateDetailStats(records) {
+      document.getElementById('detailTotal').textContent = totalRecords;
+    }
+    
+    function updatePagination(data) {
+      document.getElementById('currentPage').textContent = data.page;
+      document.getElementById('totalPages').textContent = data.totalPages;
+      document.getElementById('prevBtn').disabled = data.page <= 1;
+      document.getElementById('nextBtn').disabled = data.page >= data.totalPages;
+    }
+    
+    function prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        loadDetail();
+      }
+    }
+    
+    function nextPage() {
+      currentPage++;
+      loadDetail();
+    }
+    
+    function resetDetailForm() {
+      document.getElementById('deptId').value = '';
+      document.getElementById('userName').value = '';
+      currentPage = 1;
+      loadDetail();
+    }
+    
+    // ========================================
+    // 个人详情模块
+    // ========================================
+    async function showEmployeeDetail(userId, userName, date) {
+      const modal = document.getElementById('empModal');
+      const body = document.getElementById('empModalBody');
+      modal.classList.add('active');
+      body.innerHTML = '<p class="loading">加载中...</p>';
+      
+      try {
+        const res = await fetch('/api/attendance/employee-detail', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            dbName: currentDB,
+            userId: userId,
+            startDate: date,
+            endDate: date
+          })
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          const emp = result.data.employee;
+          const summary = result.data.dailySummary;
+          
+          body.innerHTML = `
+            <div style="margin-bottom:20px;">
+              <strong>${emp.NAME}</strong> (${emp.BADGENUMBER})<br>
+              <span style="color:#888">${emp.DEPTNAME || '未分配部门'}</span>
+            </div>
+            
+            <table>
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>上班打卡</th>
+                  <th>下班打卡</th>
+                  <th>打卡次数</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${summary.length === 0 ? '<tr><td colspan="4" style="text-align:center;color:#888">暂无数据</td></tr>' : 
+                  summary.map(s => `
+                    <tr>
+                      <td>${s.日期}</td>
+                      <td>${s.上班打卡 || '-'}</td>
+                      <td>${s.下班打卡 || '-'}</td>
+                      <td>${s.打卡次数}</td>
+                    </tr>
+                  `).join('')}
+              </tbody>
+            </table>
+          `;
+        } else {
+          body.innerHTML = `<p style="color:#d32f2f">${result.message}</p>`;
+        }
+      } catch (err) {
+        body.innerHTML = `<p style="color:#d32f2f">加载失败: ${err.message}</p>`;
+      }
+    }
+    
+    function closeModal() {
+      document.getElementById('empModal').classList.remove('active');
+    }
+    
+    // 点击模态框外部关闭
+    document.getElementById('empModal').addEventListener('click', (e) => {
+      if (e.target.id === 'empModal') closeModal();
+    });
+    
+    // ========================================
+    // 导出Excel模块
+    // ========================================
+    async function exportDetail() {
+      if (!confirm('确定要导出当前查询条件的考勤数据吗？')) return;
+      
+      try {
+        const res = await fetch('/api/attendance/export', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            dbName: currentDB,
+            startDate: document.getElementById('startDate').value,
+            endDate: document.getElementById('endDate').value,
+            deptId: document.getElementById('deptId').value || null,
+            userName: document.getElementById('userName').value || null
+          })
+        });
+        
+        const result = await res.json();
+        
+        if (result.success && result.data.length > 0) {
+          generateExcel(result.data, result.exportTime);
+        } else {
+          alert('没有可导出的数据');
+        }
+      } catch (err) {
+        alert('导出失败: ' + err.message);
+      }
+    }
+    
+    function generateExcel(data, exportTime) {
+      // 动态加载SheetJS
+      const script = document.createElement('script');
+      script.src = 'https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js';
+      script.onload = () => {
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '考勤明细');
+        XLSX.writeFile(wb, `考勤明细_${exportTime.replace(/[/:]/g, '-').replace(' ', '_')}.xlsx`);
+      };
+      document.head.appendChild(script);
+    }
+    // ========================================
+    // 显示控制模块
+    // ========================================
+    
+    let allDepartments = [];  // 所有部门数据
+    let allEmployees = [];    // 所有员工数据
+    let selectedDeptId = null; // 当前选中的部门ID
+    
+    // 加载显示控制数据
+    async function loadClassification() {
+      await Promise.all([loadDisplayDepts(), loadDisplayEmps()]);
+    }
+    
+    // 加载部门列表
+    async function loadDisplayDepts() {
+      const container = document.getElementById('deptList');
+      const countEl = document.getElementById('deptCount');
+      
+      try {
+        // 获取部门列表
+        const deptRes = await fetch(`/api/departments-with-category`);
+        const deptResult = await deptRes.json();
+        
+        // 获取隐藏状态
+        const classRes = await fetch(`/api/classification/list?dbName=${currentDB}&type=department`);
+        const classResult = await classRes.json();
+        
+        if (!deptResult.success || deptResult.data.length === 0) {
+          container.innerHTML = '<div style="color:#999;text-align:center;padding:40px;">暂无部门数据</div>';
+          countEl.textContent = '0';
+          return;
+        }
+        
+        // 构建隐藏状态映射
+        const hiddenMap = {};
+        if (classResult.success) {
+          classResult.data.forEach(item => {
+            hiddenMap[item.target_id] = item.is_hidden;
+          });
+        }
+        
+        allDepartments = deptResult.data.map(d => ({
+          ...d,
+          is_hidden: hiddenMap[d.DEPTID] || false
+        }));
+        
+        // 更新计数
+        countEl.textContent = allDepartments.length;
+        
+        renderDeptList();
+      } catch (err) {
+        container.innerHTML = '<div style="color:#d32f2f;text-align:center;padding:40px;">加载失败: ' + err.message + '</div>';
+      }
+    }
+    
+    // 渲染部门列表（已勾选的排到最后）
+    function renderDeptList() {
+      const container = document.getElementById('deptList');
+      
+      // 分组：未勾选在前，已勾选在后
+      const unchecked = allDepartments.filter(d => !d.is_hidden);
+      const checked = allDepartments.filter(d => d.is_hidden);
+      
+      let html = '';
+      
+      // 未隐藏的部门
+      if (unchecked.length > 0) {
+        html += '<div class="section-divider"><span>显示中</span></div>';
+        unchecked.forEach(dept => {
+          const isSelected = selectedDeptId === dept.DEPTID;
+          html += `
+            <div class="display-dept-item ${isSelected ? 'selected' : ''}" 
+                 onclick="selectDept(${dept.DEPTID})">
+              <input type="checkbox" onclick="event.stopPropagation()" onchange="toggleDeptHide(${dept.DEPTID}, this.checked)">
+              <span class="dept-name">${dept.DEPTNAME}</span>
+            </div>
+          `;
+        });
+      }
+      
+      // 已隐藏的部门
+      if (checked.length > 0) {
+        html += '<div class="section-divider"><span>已隐藏</span></div>';
+        checked.forEach(dept => {
+          const isSelected = selectedDeptId === dept.DEPTID;
+          html += `
+            <div class="display-dept-item hidden-dept ${isSelected ? 'selected' : ''}" 
+                 onclick="selectDept(${dept.DEPTID})">
+              <input type="checkbox" checked onclick="event.stopPropagation()" onchange="toggleDeptHide(${dept.DEPTID}, this.checked)">
+              <span class="dept-name">${dept.DEPTNAME}</span>
+            </div>
+          `;
+        });
+      }
+      
+      container.innerHTML = html;
+    }
+    
+    // 选中部门（过滤人员）
+    function selectDept(deptId) {
+      if (selectedDeptId === deptId) {
+        selectedDeptId = null; // 取消选中
+      } else {
+        selectedDeptId = deptId;
+      }
+      renderDeptList();
+      renderEmpList();
+    }
+    
+    // 切换部门隐藏状态
+    async function toggleDeptHide(deptId, isHidden) {
+      try {
+        await fetch('/api/classification/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'department',
+            targetId: deptId,
+            isHidden,
+            dbName: currentDB
+          })
+        });
+        
+        // 更新本地数据
+        const dept = allDepartments.find(d => d.DEPTID === deptId);
+        if (dept) dept.is_hidden = isHidden;
+        
+        renderDeptList();
+      } catch (err) {
+        alert('更新失败: ' + err.message);
+      }
+    }
+    
+    // 加载员工列表
+    async function loadDisplayEmps() {
+      const container = document.getElementById('empList');
+      const countEl = document.getElementById('empCount');
+      
+      try {
+        // 使用新的带分类状态的员工API
+        const empRes = await fetch(`/api/employees-with-classification`);
+        const empResult = await empRes.json();
+        
+        if (!empResult.success || empResult.data.length === 0) {
+          container.innerHTML = '<div style="color:#999;text-align:center;padding:40px;">暂无员工数据</div>';
+          countEl.textContent = '0';
+          return;
+        }
+        
+        allEmployees = empResult.data;
+        
+        renderEmpList();
+      } catch (err) {
+        container.innerHTML = '<div style="color:#d32f2f;text-align:center;padding:40px;">加载失败: ' + err.message + '</div>';
+      }
+    }
+    
+    // 渲染员工列表（已勾选的排到最后）
+    function renderEmpList() {
+      const container = document.getElementById('empList');
+      const countEl = document.getElementById('empCount');
+      const selectedLabel = document.getElementById('selectedDeptLabel');
+      const selectedName = document.getElementById('selectedDeptName');
+      
+      // 根据选中部门过滤
+      let filtered = allEmployees;
+      if (selectedDeptId) {
+        filtered = filtered.filter(e => e.DEFAULTDEPTID === selectedDeptId);
+        selectedLabel.style.display = 'inline-flex';
+        selectedName.textContent = allDepartments.find(d => d.DEPTID === selectedDeptId)?.DEPTNAME || '';
+      } else {
+        selectedLabel.style.display = 'none';
+      }
+      
+      // 分组：未勾选在前，已勾选在后
+      const unchecked = filtered.filter(e => !e.is_hidden);
+      const checked = filtered.filter(e => e.is_hidden);
+      
+      // 更新计数
+      countEl.textContent = filtered.length;
+      
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="color:#999;text-align:center;padding:40px;">该部门暂无员工数据</div>';
+        return;
+      }
+      
+      let html = '';
+      
+      // 未隐藏的员工
+      if (unchecked.length > 0) {
+        html += '<div class="section-divider"><span>显示中</span></div>';
+        unchecked.forEach(emp => {
+          html += `
+            <div class="display-emp-item">
+              <input type="checkbox" onchange="toggleEmpHide(${emp.target_id}, this.checked)">
+              <div class="emp-info">
+                <div class="emp-name">${emp.target_name}</div>
+                <div class="emp-meta">工号: ${emp.remark} | ID: ${emp.target_id}</div>
+              </div>
+              <span class="emp-dept">${emp.deptName}</span>
+            </div>
+          `;
+        });
+      }
+      
+      // 已隐藏的员工
+      if (checked.length > 0) {
+        html += '<div class="section-divider"><span>已隐藏</span></div>';
+        checked.forEach(emp => {
+          html += `
+            <div class="display-emp-item hidden-emp">
+              <input type="checkbox" checked onchange="toggleEmpHide(${emp.target_id}, this.checked)">
+              <div class="emp-info">
+                <div class="emp-name">${emp.target_name}</div>
+                <div class="emp-meta">工号: ${emp.remark} | ID: ${emp.target_id}</div>
+              </div>
+              <span class="emp-dept">${emp.deptName}</span>
+            </div>
+          `;
+        });
+      }
+      
+      container.innerHTML = html;
+    }
+    
+    // 切换员工隐藏状态
+    async function toggleEmpHide(userId, isHidden) {
+      try {
+        await fetch('/api/classification/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'employee',
+            targetId: userId,
+            isHidden,
+            dbName: currentDB
+          })
+        });
+        
+        // 更新本地数据
+        const emp = allEmployees.find(e => e.target_id === userId);
+        if (emp) emp.is_hidden = isHidden;
+        
+        renderEmpList();
+      } catch (err) {
+        alert('更新失败: ' + err.message);
+      }
+    }
+    
+    // 切换分类显示/隐藏（兼容旧代码）
+    async function toggleClassification(type, targetId, isHidden) {
+      try {
+        const res = await fetch('/api/classification/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type,
+            targetId,
+            isHidden,
+            dbName: currentDB
+          })
+        });
+        
+        const result = await res.json();
+        if (result.success) {
+          await loadClassification();
+        }
+      } catch (err) {
+        alert('更新失败: ' + err.message);
+      }
+    }
+    
+    // 同步部门
+    async function syncDepartments() {
+      if (!confirm('确定要同步所有部门吗？')) return;
+      
+      try {
+        const res = await fetch('/api/classification/sync-departments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dbName: currentDB })
+        });
+        
+        const result = await res.json();
+        if (result.success) {
+          alert('部门同步成功！');
+          await loadClassification();
+        } else {
+          alert('同步失败: ' + result.message);
+        }
+      } catch (err) {
+        alert('同步失败: ' + err.message);
+      }
+    }
+    
+    // 同步员工
+    async function syncEmployees() {
+      if (!confirm('确定要同步所有员工吗？这可能需要一些时间。')) return;
+
+      try {
+        const res = await fetch('/api/classification/sync-employees', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dbName: currentDB })
+        });
+
+        const result = await res.json();
+        if (result.success) {
+          alert('员工同步成功！');
+          await loadClassification();
+        } else {
+          alert('同步失败: ' + result.message);
+        }
+      } catch (err) {
+        alert('同步失败: ' + err.message);
+      }
+    }
+
+    // ========================================
+    // 部门人员管理模块
+    // ========================================
+    let deptEmpDepartments = [];
+    let selectedDeptEmpId = null;
+    let selectedEmpIds = new Set();
+    let availableEmployees = [];
+
+    // 加载部门人员数据
+    async function loadDeptEmployeeData() {
+      const container = document.getElementById('deptEmpList');
+      
+      try {
+        const res = await fetch('/api/departments-with-category');
+        const result = await res.json();
+        
+        if (!result.success || result.data.length === 0) {
+          container.innerHTML = '<div class="empty-tip">暂无部门数据</div>';
+          return;
+        }
+        
+        deptEmpDepartments = result.data;
+        renderDeptEmpList();
+      } catch (err) {
+        container.innerHTML = '<div class="error-tip">加载失败: ' + err.message + '</div>';
+      }
+    }
+
+    // 渲染部门列表
+    function renderDeptEmpList() {
+      const container = document.getElementById('deptEmpList');
+      
+      let html = '';
+      deptEmpDepartments.forEach(dept => {
+        const isSelected = selectedDeptEmpId === dept.DEPTID;
+        html += `
+          <div class="dept-emp-item ${isSelected ? 'selected' : ''}" onclick="selectDeptEmp(${dept.DEPTID}, '${dept.DEPTNAME.replace(/'/g, "\\'")}')">
+            <span class="dept-name">${dept.DEPTNAME}</span>
+            <span class="dept-meta">${dept.categoryName || '未分类'}</span>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html || '<div class="empty-tip">暂无部门</div>';
+    }
+
+    // 选择部门
+    async function selectDeptEmp(deptId, deptName) {
+      selectedDeptEmpId = deptId;
+      selectedEmpIds.clear();
+      
+      // 更新部门列表样式
+      document.querySelectorAll('.dept-emp-item').forEach(item => {
+        item.classList.remove('selected');
+      });
+      event.currentTarget.classList.add('selected');
+      
+      // 更新标题和显示操作按钮
+      document.getElementById('deptEmpTitle').textContent = '👤 ' + deptName + ' 的员工';
+      document.getElementById('deptEmpActions').style.display = 'flex';
+      
+      // 加载该部门的员工
+      await loadDeptEmployees(deptId);
+    }
+
+    // 加载部门员工
+    async function loadDeptEmployees(deptId) {
+      const container = document.getElementById('deptEmpContent');
+      container.innerHTML = '<div class="loading-tip">加载中...</div>';
+      
+      try {
+        const res = await fetch(`/api/dept-employees?deptId=${deptId}`);
+        const result = await res.json();
+        
+        if (!result.success || result.data.length === 0) {
+          container.innerHTML = '<div class="empty-tip">该部门暂无员工</div>';
+          return;
+        }
+        
+        let html = '<div class="emp-grid">';
+        result.data.forEach(emp => {
+          html += `
+            <div class="emp-item" onclick="toggleEmpSelection(${emp.USERID}, this)">
+              <div class="emp-checkbox"><input type="checkbox"></div>
+              <div class="emp-info">
+                <div class="emp-name">${emp.NAME}</div>
+                <div class="emp-meta">工号: ${emp.BADGENUMBER} | 原始部门: ${emp.deptName}</div>
+              </div>
+            </div>
+          `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+      } catch (err) {
+        container.innerHTML = '<div class="error-tip">加载失败: ' + err.message + '</div>';
+      }
+    }
+
+    // 切换员工选中状态
+    function toggleEmpSelection(userId, element) {
+      const checkbox = element.querySelector('input[type="checkbox"]');
+      checkbox.checked = !checkbox.checked;
+      
+      if (checkbox.checked) {
+        selectedEmpIds.add(userId);
+        element.classList.add('selected');
+      } else {
+        selectedEmpIds.delete(userId);
+        element.classList.remove('selected');
+      }
+    }
+
+    // 添加员工到部门
+    async function addEmployeeToDept() {
+      if (!selectedDeptEmpId) {
+        alert('请先选择一个部门');
+        return;
+      }
+      
+      try {
+        // 获取所有可用员工
+        const res = await fetch('/api/employees');
+        const result = await res.json();
+        
+        if (!result.success) {
+          alert('获取员工列表失败');
+          return;
+        }
+        
+        availableEmployees = result.data;
+        
+        // 创建一个简单的员工选择对话框
+        const selectedDept = deptEmpDepartments.find(d => d.DEPTID === selectedDeptEmpId);
+        const deptName = selectedDept ? selectedDept.DEPTNAME : '';
+        
+        const html = `
+          <div class="modal-overlay" onclick="closeEmpModal(event)">
+            <div class="modal-content" onclick="event.stopPropagation()">
+              <div class="modal-header">
+                <h3>添加员工到 "${deptName}"</h3>
+                <button class="modal-close" onclick="closeEmpModal(event)">&times;</button>
+              </div>
+              <div class="modal-body">
+                <input type="text" id="empSearchInput" placeholder="搜索员工..." 
+                       oninput="filterAvailableEmployees()" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                <div class="emp-selection-list" id="empSelectionList"></div>
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEmpModal(event)">取消</button>
+                <button class="btn btn-primary" onclick="confirmAddEmployees()">添加选中</button>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', html);
+        filterAvailableEmployees();
+      } catch (err) {
+        alert('加载失败: ' + err.message);
+      }
+    }
+
+    // 过滤可用员工
+    function filterAvailableEmployees() {
+      const keyword = document.getElementById('empSearchInput').value.toLowerCase();
+      const container = document.getElementById('empSelectionList');
+      
+      const filtered = availableEmployees.filter(emp => 
+        emp.NAME.toLowerCase().includes(keyword) || 
+        (emp.BADGENUMBER && emp.BADGENUMBER.toLowerCase().includes(keyword))
+      );
+      
+      let html = '';
+      filtered.forEach(emp => {
+        html += `
+          <div class="emp-selection-item" onclick="toggleEmpToAdd(${emp.USERID}, this)">
+            <input type="checkbox">
+            <div class="emp-info">
+              <div class="emp-name">${emp.NAME}</div>
+              <div class="emp-meta">工号: ${emp.BADGENUMBER || '-'} | 部门: ${emp.deptName || '未分配'}</div>
+            </div>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html || '<div class="empty-tip">没有找到员工</div>';
+    }
+
+    // 切换待添加员工选中
+    let empToAddIds = new Set();
+    function toggleEmpToAdd(userId, element) {
+      const checkbox = element.querySelector('input[type="checkbox"]');
+      checkbox.checked = !checkbox.checked;
+      
+      if (checkbox.checked) {
+        empToAddIds.add(userId);
+      } else {
+        empToAddIds.delete(userId);
+      }
+    }
+
+    // 确认添加员工
+    async function confirmAddEmployees() {
+      if (empToAddIds.size === 0) {
+        alert('请选择要添加的员工');
+        return;
+      }
+      
+      try {
+        for (const userId of empToAddIds) {
+          await fetch('/api/dept-employee/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ deptId: selectedDeptEmpId, userId })
+          });
+        }
+        
+        empToAddIds.clear();
+        closeEmpModal();
+        await loadDeptEmployees(selectedDeptEmpId);
+        alert('添加成功');
+      } catch (err) {
+        alert('添加失败: ' + err.message);
+      }
+    }
+
+    // 关闭员工选择弹窗
+    function closeEmpModal(event) {
+      if (!event || event.target === event.currentTarget || event.target.classList.contains('modal-close') || event.target.textContent === '×') {
+        const modal = document.querySelector('.modal-overlay');
+        if (modal) modal.remove();
+      }
+    }
+
+    // 从部门移除选中员工
+    async function removeEmployeeFromDept() {
+      if (selectedEmpIds.size === 0) {
+        alert('请先选择要移除的员工');
+        return;
+      }
+      
+      if (!confirm(`确定要移除选中的 ${selectedEmpIds.size} 名员工吗？`)) {
+        return;
+      }
+      
+      try {
+        for (const userId of selectedEmpIds) {
+          await fetch('/api/dept-employee/remove', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ deptId: selectedDeptEmpId, userId })
+          });
+        }
+        
+        selectedEmpIds.clear();
+        await loadDeptEmployees(selectedDeptEmpId);
+        alert('移除成功');
+      } catch (err) {
+        alert('移除失败: ' + err.message);
+      }
+    }
+
+    // 清空部门员工并恢复默认
+    async function clearDeptEmployees() {
+      if (!confirm('确定要清空该部门的自定义员工分配吗？\n清空后将从原始部门数据恢复。')) {
+        return;
+      }
+      
+      try {
+        await fetch('/api/dept-employee/clear', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ deptId: selectedDeptEmpId })
+        });
+        
+        await loadDeptEmployees(selectedDeptEmpId);
+        alert('已恢复到原始部门数据');
+      } catch (err) {
+        alert('操作失败: ' + err.message);
+      }
+    }
+
+    // 初始化部门人员分配
+    async function initDeptEmployeeMapping() {
+      if (!confirm('确定要初始化所有部门人员分配吗？\n这将基于原始部门数据创建员工分配。')) {
+        return;
+      }
+      
+      try {
+        const res = await fetch('/api/dept-employee/init', { method: 'POST' });
+        const result = await res.json();
+        
+        if (result.success) {
+          alert('初始化成功');
+          loadDeptEmployeeData();
+        } else {
+          alert('初始化失败: ' + result.message);
+        }
+      } catch (err) {
+        alert('初始化失败: ' + err.message);
+      }
+    }
+
+    // ========================================
+    // 班次分类模块
+    // ========================================
+    let shiftCategories = [];
+    let shiftDepartments = [];
+    let shiftPendingChanges = new Map();
+
+    // 切换子标签页
+    function switchSubTab(tab, btn) {
+      document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.subtab-content').forEach(c => c.style.display = 'none');
+      document.getElementById('subtab-' + tab).style.display = 'block';
+
+      if (tab === 'display') {
+        loadClassification();
+      } else if (tab === 'deptemp') {
+        loadDeptEmployeeData();
+      } else if (tab === 'shift') {
+        loadShiftData();
+      } else if (tab === 'calendar') {
+        // 先加载部门列表和班次分类，再加载日历数据
+        Promise.all([loadCalendarDepartments(), loadShiftCategories()]).then(() => {
+          loadCalendarCategories();  // 加载班次分类筛选下拉框
+          loadCalendarData();
+        });
+      }
+    }
+
+    // 加载排班日历的部门列表
+    async function loadCalendarDepartments() {
+      try {
+        const res = await fetch('/api/departments-with-category');
+        const result = await res.json();
+        if (result.success) {
+          const select = document.getElementById('calendarDeptFilter');
+          select.innerHTML = '<option value="">全部部门</option>';
+          result.data.forEach(dept => {
+            select.innerHTML += `<option value="${dept.DEPTID}">${dept.DEPTNAME}</option>`;
+          });
+        }
+      } catch (err) {
+        console.error('加载部门列表失败:', err);
+      }
+    }
+
+    // 加载班次分类到日历筛选器
+    function loadCalendarCategories() {
+      const select = document.getElementById('calendarCategoryFilter');
+      select.innerHTML = '<option value="">全部分类</option>';
+      select.innerHTML += '<option value="0">未分类</option>';
+      shiftCategories.forEach(cat => {
+        select.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+      });
+    }
+
+    // 班次分类筛选变化时，重新筛选部门（不触发搜索）
+    function onCategoryFilterChange() {
+      const categoryFilter = document.getElementById('calendarCategoryFilter');
+      const deptFilter = document.getElementById('calendarDeptFilter');
+      
+      if (categoryFilter.value === '') {
+        // 显示全部部门
+        Array.from(deptFilter.options).forEach(opt => opt.style.display = '');
+      } else {
+        // 根据分类筛选部门
+        const catId = parseInt(categoryFilter.value);
+        Array.from(deptFilter.options).forEach(opt => {
+          if (opt.value === '') {
+            opt.style.display = ''; // 保留"全部部门"选项
+          } else {
+            const dept = shiftDepartments.find(d => d.DEPTID === parseInt(opt.value));
+            opt.style.display = (dept && dept.categoryId === catId) ? '' : 'none';
+          }
+        });
+        // 如果当前选中的部门被隐藏了，清空选择
+        const selectedOpt = deptFilter.options[deptFilter.selectedIndex];
+        if (selectedOpt && selectedOpt.style.display === 'none') {
+          deptFilter.value = '';
+        }
+      }
+      // 注意：不触发搜索，用户需点击"搜索"按钮
+    }
+
+    // 加载班次分类数据
+    async function loadShiftData() {
+      await Promise.all([loadShiftCategories(), loadShiftDepartments()]);
+    }
+
+    // 加载班次分类
+    async function loadShiftCategories() {
+      try {
+        const res = await fetch('/api/dept-categories');
+        const result = await res.json();
+        if (result.success) {
+          shiftCategories = result.data;
+          renderShiftCategories();
+          updateShiftFilterOptions();
+        }
+      } catch (err) {
+        console.error('加载班次分类失败:', err);
+      }
+    }
+
+    // 渲染班次分类
+    function renderShiftCategories() {
+      const container = document.getElementById('shiftCategoriesList');
+      let html = `
+        <div class="category-tag">
+          <span class="dot" style="background: #999;"></span>
+          <span>未分类</span>
+          <span class="count">${shiftDepartments.filter(d => d.categoryId === 0).length}</span>
+        </div>
+      `;
+
+      shiftCategories.forEach(cat => {
+        const count = shiftDepartments.filter(d => d.categoryId === cat.id).length;
+        html += `
+          <div class="category-tag" style="border-color: ${cat.color};">
+            <span class="dot" style="background: ${cat.color};"></span>
+            <span>${cat.name}</span>
+            <span class="count">${count}</span>
+            <span class="actions" onclick="editShiftCategory(${cat.id})">✎</span>
+            <span class="actions" onclick="deleteShiftCategory(${cat.id})">✕</span>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // 更新筛选下拉框
+    function updateShiftFilterOptions() {
+      const select = document.getElementById('shiftFilterCategory');
+      select.innerHTML = '<option value="">全部分类</option>';
+      select.innerHTML += '<option value="0">未分类</option>';
+      shiftCategories.forEach(cat => {
+        select.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+      });
+    }
+
+    // 添加班次分类
+    async function addShiftCategory() {
+      const name = document.getElementById('newCategoryName').value.trim();
+      const color = document.getElementById('newCategoryColor').value;
+
+      if (!name) {
+        alert('请输入分类名称');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/dept-categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, color, sortOrder: 0 })
+        });
+        const result = await res.json();
+        if (result.success) {
+          document.getElementById('newCategoryName').value = '';
+          await loadShiftCategories();
+          await loadShiftDepartments();
+        }
+      } catch (err) {
+        alert('添加失败: ' + err.message);
+      }
+    }
+
+    // 编辑班次分类
+    async function editShiftCategory(id) {
+      const cat = shiftCategories.find(c => c.id === id);
+      if (!cat) return;
+
+      const newName = prompt('修改分类名称:', cat.name);
+      if (!newName || newName.trim() === cat.name) return;
+
+      const newColor = prompt('修改颜色(输入颜色代码如 #FF0000):', cat.color);
+      if (!newColor) return;
+
+      try {
+        await fetch(`/api/dept-categories/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: newName.trim(), color: newColor, sortOrder: cat.sort_order || 0 })
+        });
+        await loadShiftCategories();
+        await loadShiftDepartments();
+      } catch (err) {
+        alert('修改失败: ' + err.message);
+      }
+    }
+
+    // 删除班次分类
+    async function deleteShiftCategory(id) {
+      const cat = shiftCategories.find(c => c.id === id);
+      if (!cat) return;
+
+      if (!confirm(`确定删除分类"${cat.name}"吗？\n该分类的部门将变为"未分类"。`)) return;
+
+      try {
+        await fetch(`/api/dept-categories/${id}`, { method: 'DELETE' });
+        await loadShiftCategories();
+        await loadShiftDepartments();
+      } catch (err) {
+        alert('删除失败: ' + err.message);
+      }
+    }
+
+    // 加载部门列表
+    async function loadShiftDepartments() {
+      try {
+        const res = await fetch('/api/departments-with-category');
+        const result = await res.json();
+        if (result.success) {
+          shiftDepartments = result.data;
+          filterShiftDepts();
+        }
+      } catch (err) {
+        console.error('加载部门失败:', err);
+      }
+    }
+
+    // 筛选并渲染部门
+    function filterShiftDepts() {
+      const keyword = document.getElementById('shiftSearchKeyword').value.trim().toLowerCase();
+      const filterCat = document.getElementById('shiftFilterCategory').value;
+
+      let filtered = shiftDepartments;
+      if (keyword) {
+        filtered = filtered.filter(d => d.DEPTNAME.toLowerCase().includes(keyword));
+      }
+      if (filterCat !== '') {
+        const catId = parseInt(filterCat);
+        filtered = filtered.filter(d => d.categoryId === catId);
+      }
+
+      renderShiftDepartments(filtered);
+    }
+
+    // 渲染部门表格
+    function renderShiftDepartments(data) {
+      const tbody = document.getElementById('shiftDeptsList');
+
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #999; padding: 30px;">暂无数据</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(d => {
+        const isModified = shiftPendingChanges.has(d.DEPTID);
+        const currentCatId = shiftPendingChanges.get(d.DEPTID) !== undefined ? shiftPendingChanges.get(d.DEPTID) : d.categoryId;
+
+        return `
+          <tr class="${isModified ? 'modified' : ''}">
+            <td>${d.DEPTID}</td>
+            <td>${d.DEPTNAME}</td>
+            <td>
+              <select data-deptid="${d.DEPTID}" onchange="changeShiftCategory(${d.DEPTID}, this.value)" style="${currentCatId > 0 && shiftCategories.find(c => c.id === currentCatId) ? `border-color: ${shiftCategories.find(c => c.id === currentCatId).color};` : ''}">
+                <option value="0" ${currentCatId === 0 ? 'selected' : ''}>未分类</option>
+                ${shiftCategories.map(c => `
+                  <option value="${c.id}" ${currentCatId === c.id ? 'selected' : ''}>${c.name}</option>
+                `).join('')}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 改变部门分类
+    function changeShiftCategory(deptId, categoryId) {
+      const dept = shiftDepartments.find(d => d.DEPTID === deptId);
+      const newCatId = parseInt(categoryId);
+
+      if (dept && dept.categoryId !== newCatId) {
+        shiftPendingChanges.set(deptId, newCatId);
+        filterShiftDepts();
+      } else if (dept) {
+        shiftPendingChanges.delete(deptId);
+        filterShiftDepts();
+      }
+    }
+
+    // 保存所有修改
+    async function saveAllShiftChanges() {
+      if (shiftPendingChanges.size === 0) {
+        alert('没有需要保存的修改');
+        return;
+      }
+
+      const promises = [];
+      for (const [deptId, categoryId] of shiftPendingChanges) {
+        promises.push(
+          fetch('/api/dept-category/set', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ deptId, categoryId })
+          }).then(r => r.json())
+        );
+      }
+
+      try {
+        await Promise.all(promises);
+        shiftPendingChanges.clear();
+        await loadShiftDepartments();
+        alert(`已保存 ${promises.length} 项修改`);
+      } catch (err) {
+        alert('保存失败: ' + err.message);
+      }
+    }
+
+    // ========================================
+    // 排班日历模块（按人员维度）
+    // ========================================
+    let calendarWeekStart = null; // 当前显示周的起始日期
+    let calendarData = []; // 当前的日历数据（员工列表）
+    let calendarWeekDays = []; // 当前周的日期列表
+    let draggedShiftCategory = null; // 当前拖拽的分类
+    let calendarEmployees = []; // 日历模块的员工数据（避免与显示控制模块的 allEmployees 冲突）
+    let lastWeekStart = null; // 上周的起始日期
+    let hasUnsavedChanges = false; // 是否有未保存的修改
+
+    // 获取周的起始日期（周一）
+    function getWeekStart(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(d.setDate(diff));
+    }
+
+    // 格式化日期
+    function formatDate(date, format = 'yyyy-MM-dd') {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      if (format === 'yyyy-MM-dd') return `${y}-${m}-${d}`;
+      if (format === 'yyyy-MM-dd HH:mm:ss') return `${y}-${m}-${d} ${date.toTimeString().slice(0, 8)}`;
+      return `${m}-${d}`;
+    }
+
+    // 获取星期名称
+    function getDayName(date) {
+      const names = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      return names[date.getDay()];
+    }
+
+    // 初始化日历周
+    function initCalendarWeek() {
+      if (!calendarWeekStart) {
+        calendarWeekStart = getWeekStart(new Date());
+      }
+    }
+
+    // 上一周
+    function prevWeek() {
+      calendarWeekStart.setDate(calendarWeekStart.getDate() - 7);
+      loadCalendarData();
+    }
+
+    // 下一周
+    function nextWeek() {
+      calendarWeekStart.setDate(calendarWeekStart.getDate() + 7);
+      loadCalendarData();
+    }
+
+    // 回到今天
+    function goToToday() {
+      calendarWeekStart = getWeekStart(new Date());
+      loadCalendarData();
+    }
+
+    // 复制上周排班
+    async function copyLastWeek() {
+      const deptId = document.getElementById('calendarDeptFilter').value;
+      if (!deptId) {
+        alert('请先选择部门');
+        return;
+      }
+      
+      if (!confirm('确定要复制上周的排班到本周吗？')) return;
+      
+      // 计算上周的起始日期
+      const fromDate = new Date(calendarWeekStart);
+      fromDate.setDate(fromDate.getDate() - 7);
+      lastWeekStart = getWeekStart(fromDate);
+      
+      try {
+        const res = await fetch('/api/employee-shift/copy-week', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            deptId: parseInt(deptId),
+            fromWeekStart: formatDate(lastWeekStart),
+            toWeekStart: formatDate(calendarWeekStart)
+          })
+        });
+        
+        const result = await res.json();
+        if (result.success) {
+          alert(result.message);
+          loadCalendarData();
+        } else {
+          alert('复制失败: ' + result.message);
+        }
+      } catch (err) {
+        alert('复制失败: ' + err.message);
+      }
+    }
+
+    // 渲染班次拖拽面板
+    function renderShiftDragItems() {
+      const container = document.getElementById('shiftDragItems');
+      let html = `
+        <div class="shift-drag-item unclassified" 
+             draggable="true"
+             data-category-id="0"
+             data-category-name="休息"
+             data-category-color="#999"
+             ondragstart="onDragStart(event)"
+             ondragend="onDragEnd(event)">
+          休息
+        </div>
+      `;
+      
+      shiftCategories.forEach(cat => {
+        html += `
+          <div class="shift-drag-item" 
+               draggable="true"
+               style="background: linear-gradient(135deg, ${cat.color} 0%, ${adjustColor(cat.color, -20)} 100%);"
+               data-category-id="${cat.id}"
+               data-category-name="${cat.name}"
+               data-category-color="${cat.color}"
+               ondragstart="onDragStart(event)"
+               ondragend="onDragEnd(event)">
+            ${cat.name}
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    }
+
+    // 加载日历数据（按人员维度）
+    async function loadCalendarData() {
+      initCalendarWeek();
+      
+      // 如果有未保存的修改，提示用户
+      if (hasUnsavedChanges) {
+        if (!confirm('有未保存的修改，切换部门会丢失这些修改。是否继续？')) {
+          return;
+        }
+      }
+      hasUnsavedChanges = false;
+      document.getElementById('saveScheduleBtn').style.display = 'none';
+      
+      const deptFilter = document.getElementById('calendarDeptFilter').value;
+      const categoryFilter = document.getElementById('calendarCategoryFilter').value;
+      
+      // 如果没有选择任何条件，自动选择第一个部门
+      if (!deptFilter && !categoryFilter) {
+        const select = document.getElementById('calendarDeptFilter');
+        if (select.options.length > 1) {
+          select.selectedIndex = 1;  // 选择第一个部门
+        } else {
+          document.getElementById('calendarBody').innerHTML = '<div class="loading" style="text-align: center; padding: 40px; color: #999;">暂无部门数据，请先同步部门</div>';
+          document.getElementById('calendarHeader').innerHTML = '<div class="calendar-cell header-cell">人员</div>';
+          return;
+        }
+      }
+      
+      // 更新标题
+      const weekEnd = new Date(calendarWeekStart);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      document.getElementById('currentPeriodLabel').textContent =
+        `${calendarWeekStart.getFullYear()}年 ${formatDate(calendarWeekStart, 'MM-dd')} ~ ${formatDate(weekEnd, 'MM-dd')}`;
+
+      // 构建周的几天的数据
+      calendarWeekDays = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(calendarWeekStart);
+        d.setDate(d.getDate() + i);
+        calendarWeekDays.push({
+          date: formatDate(d),
+          name: getDayName(d)
+        });
+      }
+
+      try {
+        // 获取员工排班数据
+        const res = await fetch(`/api/employee-schedule?deptId=${deptFilter}&startDate=${formatDate(calendarWeekStart)}&endDate=${formatDate(weekEnd)}`);
+        const result = await res.json();
+        
+        if (result.success) {
+          calendarData = result.data || [];
+        } else {
+          calendarData = [];
+        }
+      } catch (err) {
+        console.error('加载员工排班失败:', err);
+        calendarData = [];
+      }
+
+      // 渲染表头
+      renderCalendarHeader();
+      
+      // 渲染日历
+      renderCalendar();
+      
+      // 渲染班次拖拽面板
+      renderShiftDragItems();
+    }
+
+    // 渲染日历表头
+    function renderCalendarHeader() {
+      const header = document.getElementById('calendarHeader');
+      let html = '<div class="calendar-cell header-cell">人员</div>';
+      
+      calendarWeekDays.forEach(day => {
+        html += `
+          <div class="calendar-cell header-cell">
+            <div class="day-name">${day.name}</div>
+            <div class="day-date">${day.date.slice(5)}</div>
+          </div>
+        `;
+      });
+      
+      header.innerHTML = html;
+    }
+
+    // 渲染日历
+    function renderCalendar() {
+      const tbody = document.getElementById('calendarBody');
+      
+      if (calendarData.length === 0) {
+        tbody.innerHTML = '<div class="loading" style="text-align: center; padding: 40px; color: #999;">该部门暂无员工，请先同步员工数据</div>';
+        return;
+      }
+
+      let html = '';
+
+      // 渲染每一行（每个员工）
+      calendarData.forEach(emp => {
+        html += `
+          <div class="employee-row">
+            <div class="employee-label">
+              <span class="emp-name">${emp.NAME}</span>
+              <span class="emp-badge">${emp.BADGENUMBER}</span>
+            </div>
+            ${emp.weekDays.map(day => {
+              let shiftHtml = '';
+              if (day.categoryId > 0) {
+                const cat = shiftCategories.find(c => c.id === day.categoryId);
+                const catName = cat ? cat.name : '未知';
+                const catColor = cat ? cat.color : '#666';
+                shiftHtml = `
+                  <div class="shift-badge" 
+                       style="background: linear-gradient(135deg, ${catColor} 0%, ${adjustColor(catColor, -20)} 100%);">
+                    ${catName}
+                  </div>
+                `;
+              } else {
+                shiftHtml = '<span class="no-shift">-</span>';
+              }
+              
+              return `
+                <div class="shift-cell" 
+                     data-user-id="${emp.USERID}" 
+                     data-date="${day.date}"
+                     ondragover="onDragOver(event)"
+                     ondragleave="onDragLeave(event)"
+                     ondrop="onDrop(event)">
+                  ${shiftHtml}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    // 调整颜色亮度
+    function adjustColor(color, amount) {
+      const hex = color.replace('#', '');
+      const r = Math.max(0, Math.min(255, parseInt(hex.substr(0, 2), 16) + amount));
+      const g = Math.max(0, Math.min(255, parseInt(hex.substr(2, 2), 16) + amount));
+      const b = Math.max(0, Math.min(255, parseInt(hex.substr(4, 2), 16) + amount));
+      return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+    }
+
+    // 拖拽开始
+    function onDragStart(event) {
+      const item = event.target;
+      draggedShiftCategory = {
+        categoryId: parseInt(item.dataset.categoryId),
+        categoryName: item.dataset.categoryName,
+        categoryColor: item.dataset.categoryColor
+      };
+      item.classList.add('dragging');
+      event.dataTransfer.effectAllowed = 'move';
+    }
+
+    // 拖拽结束
+    function onDragEnd(event) {
+      event.target.classList.remove('dragging');
+      document.querySelectorAll('.shift-cell').forEach(cell => {
+        cell.classList.remove('drag-over');
+      });
+    }
+
+    // 拖拽经过
+    function onDragOver(event) {
+      event.preventDefault();
+      event.currentTarget.classList.add('drag-over');
+    }
+
+    // 拖拽离开
+    function onDragLeave(event) {
+      event.currentTarget.classList.remove('drag-over');
+    }
+
+    // 拖拽释放（仅更新本地UI，不立即保存）
+    async function onDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('drag-over');
+
+      if (!draggedShiftCategory) return;
+
+      const cell = event.currentTarget;
+      const userId = parseInt(cell.dataset.userId);
+      const dateStr = cell.dataset.date;
+
+      // 更新本地UI
+      const emp = calendarData.find(e => e.USERID === userId);
+      if (emp) {
+        const dayData = emp.weekDays.find(d => d.date === dateStr);
+        if (dayData) {
+          dayData.categoryId = draggedShiftCategory.categoryId;
+          dayData.isModified = true; // 标记为已修改
+        }
+      }
+
+      // 标记有未保存的修改，显示保存按钮
+      hasUnsavedChanges = true;
+      document.getElementById('saveScheduleBtn').style.display = 'inline-block';
+
+      // 重新渲染
+      renderCalendar();
+      draggedShiftCategory = null;
+    }
+
+    // 保存所有修改到后端
+    async function saveScheduleChanges() {
+      if (!hasUnsavedChanges) return;
+
+      const changes = [];
+      calendarData.forEach(emp => {
+        emp.weekDays.forEach(day => {
+          if (day.isModified) {
+            changes.push({
+              userId: emp.USERID,
+              scheduleDate: day.date,
+              categoryId: day.categoryId
+            });
+          }
+        });
+      });
+
+      if (changes.length === 0) {
+        alert('没有需要保存的修改');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/employee-shift/batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ schedules: changes })
+        });
+        
+        const result = await res.json();
+        if (result.success) {
+          alert(`成功保存 ${changes.length} 条排班记录`);
+          hasUnsavedChanges = false;
+          document.getElementById('saveScheduleBtn').style.display = 'none';
+          
+          // 清除修改标记
+          calendarData.forEach(emp => {
+            emp.weekDays.forEach(day => {
+              day.isModified = false;
+            });
+          });
+          renderCalendar();
+        } else {
+          alert('保存失败: ' + result.message);
+        }
+      } catch (err) {
+        alert('保存失败: ' + err.message);
+      }
+    }
+
+    // 导出排班到Excel（按人员维度）
+    async function exportScheduleToExcel() {
+      if (calendarData.length === 0) {
+        alert('没有可导出的排班数据');
+        return;
+      }
+      
+      initCalendarWeek();
+      
+      const weekEnd = new Date(calendarWeekStart);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      const periodStr = `${calendarWeekStart.getFullYear()}-${formatDate(calendarWeekStart, 'MM-dd')}~${formatDate(weekEnd, 'MM-dd')}`;
+
+      // 构建Excel数据
+      const data = [
+        ['员工排班表', '', '', '', '', '', '', '', ''],
+        [`导出时间：${new Date().toLocaleString('zh-CN')}`, '', '', '', '', '', '', '', ''],
+        [`统计周期：${periodStr}`, '', '', '', '', '', '', '', ''],
+        [],
+        ['工号', '姓名', ...calendarWeekDays.map(d => `${d.name}\n${d.date.slice(5)}`)],
+      ];
+
+      // 添加每个员工的数据
+      calendarData.forEach(emp => {
+        const row = [emp.BADGENUMBER, emp.NAME];
+        emp.weekDays.forEach(day => {
+          const cat = shiftCategories.find(c => c.id === day.categoryId);
+          row.push(day.categoryId > 0 ? (cat ? cat.name : '未知') : '休息');
+        });
+        data.push(row);
+      });
+
+      // 统计行
+      const stats = ['统计'];
+      calendarWeekDays.forEach((day, idx) => {
+        const empWithShift = calendarData.filter(e => e.weekDays[idx].categoryId > 0).length;
+        stats.push(`${empWithShift}/${calendarData.length}人`);
+      });
+      data.push([]);
+      data.push(stats);
+
+      // 生成CSV内容
+      let csvContent = data.map(row => 
+        row.map(cell => {
+          const str = String(cell);
+          if (str.includes(',') || str.includes('\n') || str.includes('"')) {
+            return `"${str.replace(/"/g, '""')}"`;
+          }
+          return str;
+        }).join(',')
+      ).join('\n');
+
+      // 添加BOM以支持Excel正确识别UTF-8
+      const BOM = '\uFEFF';
+      csvContent = BOM + csvContent;
+
+      // 下载文件
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `员工排班表_${periodStr}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "hr-attendance-system",
+  "version": "1.1.0",
+  "description": "人事考勤管理系统 - 基于Web的考勤数据查询与统计",
+  "private": true,
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "exceljs": "^4.4.0",
+    "express": "^4.18.2",
+    "hr-attendance-system": "file:",
+    "mssql": "^10.0.1",
+    "sql.js": "^1.14.1"
+  }
+}
